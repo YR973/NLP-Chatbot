@@ -1,0 +1,3 @@
+# Stage 2 ablation: final without the case-split clarification rule
+name: final_no_casesplit
+response: {clarify_case_split: false}

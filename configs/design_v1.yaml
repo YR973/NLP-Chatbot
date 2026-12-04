@@ -1,0 +1,5 @@
+# Stage-1 design: the improved system as first built, with all four error-driven changes. All controlled experiments (E1-E6),
+# error-driven runs and the decline-gate sweep were run on DEV relative to this design. Stage 2 (config.yaml) adopts the dev winners.
+name: design_v1
+chunking: {strategy: section, max_words: 220, overlap: 30, heading_context: true, drop_front_matter: true, min_words: 8, sources: [S1, S2, S3], section_gap: 3}
+response: {query_expansion: true, expand_neighbors: true, clarify_case_split: true}

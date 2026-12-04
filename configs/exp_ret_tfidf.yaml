@@ -1,0 +1,3 @@
+# E3 retrieval method (rerank off): TF-IDF
+name: exp_ret_tfidf
+retrieval: {method: tfidf, rerank: false}

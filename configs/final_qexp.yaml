@@ -1,0 +1,3 @@
+# Stage 2 ablation: final + colloquial query expansion
+name: final_plus_qexp
+response: {query_expansion: true}

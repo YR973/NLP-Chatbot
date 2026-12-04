@@ -1,0 +1,3 @@
+# Stage 2 ablation: final but with Law/section chunking
+name: final_section
+chunking: {strategy: section, max_words: 220, heading_context: true}

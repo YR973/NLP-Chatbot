@@ -1,0 +1,3 @@
+# E3 retrieval method (rerank off): hybrid BM25+dense (RRF)  (also the reranker-off row of E4)
+name: exp_ret_hybrid
+retrieval: {method: hybrid, rerank: false}

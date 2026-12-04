@@ -1,0 +1,4 @@
+# Error-driven change 5 (after the M2 test run, found with a live-demo question, not a test item):
+# read S1 page text in PDF reading order so that lines stored ~1 pt apart are no longer merged letter by letter.
+name: ec5_text_flow
+chunking: {extraction: flow}

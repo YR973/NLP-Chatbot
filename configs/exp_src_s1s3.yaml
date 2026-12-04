@@ -1,0 +1,3 @@
+# E6 sources: drop the simplified rules S2
+name: exp_src_s1s3
+chunking: {sources: [S1, S3]}

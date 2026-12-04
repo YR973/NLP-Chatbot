@@ -1,0 +1,4 @@
+# Design v1 BEFORE the four error-driven changes (use with configs/design_v1.yaml).
+name: improved_v0
+chunking: {section_gap: 1}
+response: {query_expansion: false, expand_neighbors: false, clarify_case_split: false}

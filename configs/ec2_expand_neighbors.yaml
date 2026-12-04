@@ -1,0 +1,3 @@
+# v0 + ONE error-driven change.
+name: ec2_expand_neighbors
+response: {expand_neighbors: true}

@@ -1,0 +1,3 @@
+# Decline gate: scope lexicon OFF, confidence threshold 0 (cross-encoder logit)
+name: exp_thr_0
+response: {scope_lexicon: false, threshold: 0}

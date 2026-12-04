@@ -1,0 +1,89 @@
+# COMP5606 Fall 2026 - Group G8 - Local football-rules chatbot (M2)
+
+An English, fully local assistant for the **IFAB *Laws of the Game 2026/27*** (S1), the IFAB *Football Rules - simplified Laws* (S2)
+and *Circular no. 32* (S3). It retrieves passages, answers with extracted sentences and cites **source, Law, section and page**
+(e.g. `S1, Law 11 - Offside, §4, p. 111`), asks one clarifying question when a detail is missing, and declines out-of-scope questions.
+It explains the Laws; it is not an official decision maker (the referee's decision is final).
+
+* Technical report (Jupyter notebook): **`chatbot_M2_football.ipynb`**
+* Attribution register (incl. disclosure that Claude Code wrote the M2 code and drafted 87 eval questions): **`ATTRIBUTION.md`**
+* Appendices: experiment log `outputs/experiment_log.csv`; templates for reflections and contribution record in `appendices/`
+
+## Hardware and versions (what the reported numbers were produced on)
+Apple **M4 (10 cores), 16 GB RAM**, macOS (Darwin 27), **CPU only** (no GPU/MPS used), Python **3.14.5**, PyTorch 2.15.0,
+sentence-transformers 6.3.0. All pinned versions: `requirements.txt`. (M1's feasibility demo ran on a Windows laptop; the demo
+machine for M3 must be stated again if it differs.)
+
+## Setup (needs the network once)
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python scripts/download_models.py        # saves 3 small models (about 430 MB) under models/ (git-ignored)
+```
+Source PDFs are in `data/corpus/` (S1, S2, S3; licence/permission in the notebook's inventory table).
+
+## Data preparation (rebuild the corpus)
+```bash
+.venv/bin/python -m src.chatbot.data                 # PDFs -> data/processed/pages.jsonl (printed pages, running headers removed)
+.venv/bin/python -m src.chatbot.evalset build        # data/eval/eval_source.py -> dev.csv, test.csv
+.venv/bin/python -m src.chatbot.evalset validate     # structure + automatic evidence check of every gold page
+.venv/bin/python -m src.chatbot.evalset verify       # frozen test set unchanged? (hash in data/eval/test_frozen.json)
+```
+Chunks are rebuilt in memory from `pages.jsonl` by the config (`chunking:` block in `config.yaml`).
+
+## Launch
+```bash
+.venv/bin/python cli.py                      # interactive command-line chatbot
+.venv/bin/python cli.py --assert-offline -q "How far must opponents be at a corner kick?"
+```
+Every query is appended to `outputs/logs/queries.jsonl` (retrieved passage IDs, answer, seconds) - test case T9.
+
+## Evaluation
+```bash
+scripts/run_dev_experiments.sh                                   # all dev experiments (keeps test rows of the log) -> outputs/experiment_log.csv (about 6-8 min)
+scripts/run_test.sh          # baseline, design_v1 and final on the FROZEN test split, once each, under --assert-offline (about 1 min)
+.venv/bin/jupyter nbconvert --to notebook --execute --inplace chatbot_M2_football.ipynb
+```
+Raw outputs (every question, answer, retrieved IDs, scores): `outputs/runs/<name>__<split>.jsonl` and `..._scored.csv`.
+**Configuration change (T8):** every experiment is a small YAML override in `configs/`; change `k`, chunk size, threshold or sources
+with `--config configs/your.yaml` and no code edit; the change is logged in `outputs/experiment_log.csv` (`config_changes` column).
+
+## Offline check (Rule 1)
+* `--assert-offline` installs a guard (`src/chatbot/offline.py`) that raises on non-loopback `socket.connect` calls and DNS lookups (not a full network block) and sets
+  `HF_HUB_OFFLINE=1`; the final test evaluations were run under it (`offline_guard_blocked_calls` = 0 in `outputs/experiment_log.csv`; the notebook also runs under it from Section 2 onward).
+* This is evidence about the Python process, **not** a substitute for the real demo condition. **Before M3, switch Wi-Fi off and run
+  `cli.py` from a clean start** (T10) and tick it off here: `[ ] done by ____ on ____`.
+
+## Evaluation data and the frozen test set
+`data/eval/dev.csv` (50) and `data/eval/test.csv` (50): T1 40, T2 20, T3 15, T4 10, T5 10, T6 5 across both. Paraphrases stay in the
+same split as their original. `data/eval/test_frozen.json` holds the freeze date and SHA-256; all tuning used `dev.csv` only, and
+`run_experiment --split test` refuses to run if the file changed. Gold labels are **pages** (`S1:109`), not chunk IDs, so chunking
+experiments stay comparable. `alt_gold_pages` (S2/S3 pages that repeat the fact) are **auto-suggested** by a deterministic rule.
+
+## Human checks still owed by the group (nothing below was done by the AI, and none of it is faked)
+1. **Hand-check Q014-Q100, and the M2 fields of Q001-Q013** (gold pages, evidence, key facts, the rewritten Q009/Q010 answers) against the PDFs and fill `checked_by` (currently `PENDING`; the evidence phrases are only machine-checked). `make_sheets` never overwrites scores you have typed into the sheets.
+2. **Score the test outputs by hand** with two scorers: fill `scorer_A` / `scorer_B` in `outputs/scoring/*_correctness_sheet.csv`
+   (0/1/2), settle differences from the sources into `settled_score`; do the **T7** evidence check in `*_T7_evidence_sheet.csv`
+   (20 answers). The notebook (sections 6-7) computes human correctness, kappa and faithfulness once the sheets are filled and prints
+   "pending" until then. The `auto_score`/`key_fact_cov` columns are an automatic proxy and **not** human judgement.
+3. Spot-check `alt_gold_pages`; write the learning reflections and contribution record in `appendices/`; update the work log.
+
+## Deviations from the M1 plan (decisions, with reasons)
+* **No generative LLM** (M1 planned Llama 3.2 3B via Ollama). Decided at M2 by the member who ran the AI-assisted session (**to be confirmed by the group**): extractive answers only: the spec allows
+  full marks without an LLM, every claim stays traceable to a cited page, and nothing large has to be installed. The cost is
+  low EM/ROUGE against the free-text references (answers are quoted sentences) - discussed in the notebook.
+* S2 and S3 were added to the corpus (M1 loaded S1 only); an experiment (E6) measures their effect.
+* The double-page S1 PDF is split into printed pages (page n of the PDF holds printed pages 2n-2 and 2n-1).
+* Hardware is the Apple M4 machine above, not M1's Windows laptop.
+
+## Repository layout
+```
+config.yaml, configs/        default (improved) configuration and one override file per experiment
+cli.py                       command-line chatbot            scripts/   download_models.py, run_dev_experiments.sh
+src/chatbot/                 data, retrieve, respond, pipeline, metrics, evaluate, evalset, scoring, offline, run_experiment
+data/corpus/                 S1, S2, S3 PDFs                 data/processed/  pages.jsonl (built from the PDFs, not committed)
+data/eval/                   eval_source.py (master), dev.csv, test.csv, test_frozen.json
+outputs/                     experiment_log.csv, runs/ (raw outputs), logs/final__test.jsonl (query log), scoring/ (human sheets)
+appendices/                  reflection + contribution templates
+```
+
+This branch holds only the M2 deliverables. The M1 notebook, code guide, unit checks and notebook builder, some of which `ATTRIBUTION.md` mentions, are on branch `m2-chatbot`.
