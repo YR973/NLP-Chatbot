@@ -21,14 +21,31 @@ HUMAN_COLS_CORRECT = ["scorer_A", "scorer_B", "settled_score", "notes"]
 HUMAN_COLS_T7 = ["scorer_A_claim_supported", "scorer_B_claim_supported", "notes"]
 
 
-def _keep_human(new: pd.DataFrame, path, cols) -> pd.DataFrame:
-    """Re-running the notebook must never erase what the group typed: copy existing human columns back in by qid."""
+SAME_OUTPUT_CORRECT = ["system_behaviour", "system_answer", "citation"]
+SAME_OUTPUT_T7 = ["system_answer", "cited_passages"]
+
+
+def _keep_human(new: pd.DataFrame, path, cols, same_cols) -> tuple[pd.DataFrame, list[str]]:
+    """
+    Re-running the notebook must never erase what the group typed: copy existing human columns back in by qid,
+    but only for questions whose system output (`same_cols`) is unchanged; a score for a different answer would
+    be wrong. Returns the sheet and the qids whose old human entries were dropped because the output changed.
+    """
+    dropped = []
     if path.exists():
         old = pd.read_csv(path, keep_default_na=False, dtype=str).set_index("qid")
+        keep = []
+        for _, row in new.iterrows():
+            q = row["qid"]
+            same = q in old.index and all(str(old.at[q, c]) == str(row[c]) for c in same_cols if c in old.columns)
+            typed = q in old.index and any(str(old.at[q, c]).strip() for c in cols if c in old.columns)
+            keep.append(same)
+            if typed and not same:
+                dropped.append(q)
         for c in cols:
             if c in old.columns:
-                new[c] = [old[c].get(q, "") for q in new["qid"]]
-    return new
+                new[c] = [old[c].get(q, "") if k else "" for q, k in zip(new["qid"], keep)]
+    return new, dropped
 
 
 def make_sheets(run: str, split: str = "test", n_t7: int = 20, seed: int = 5606) -> dict:
@@ -36,8 +53,8 @@ def make_sheets(run: str, split: str = "test", n_t7: int = 20, seed: int = 5606)
     Create or refresh the two human-scoring sheets for a saved run and return their paths.
 
     The correctness sheet has one row per question. The T7 sheet has a seeded random sample of up to
-    n_t7 answered factual questions. Typed human columns are preserved by question id; if the run
-    changes, check that old scores still refer to the answer now shown.
+    n_t7 answered factual questions. Typed human columns are preserved by question id when the system
+    output is unchanged; entries for changed answers are cleared and listed under "rescore_*".
     """
     SCORE_DIR.mkdir(parents=True, exist_ok=True)
     scored = pd.read_csv(ROOT / "outputs" / "runs" / f"{run}__{split}_scored.csv", keep_default_na=False)
@@ -48,14 +65,16 @@ def make_sheets(run: str, split: str = "test", n_t7: int = 20, seed: int = 5606)
         "reference_answer": scored.reference, "system_answer": scored.final_answer, "citation": scored.citation,
         "auto_score_(proxy_only)": scored.get("auto_score", ""), "scorer_A": "", "scorer_B": "", "settled_score": "", "notes": ""})
     p1 = SCORE_DIR / f"{run}__{split}_correctness_sheet.csv"
-    _keep_human(sheet, p1, HUMAN_COLS_CORRECT).to_csv(p1, index=False)
+    sheet, dropped1 = _keep_human(sheet, p1, HUMAN_COLS_CORRECT, SAME_OUTPUT_CORRECT)
+    sheet.to_csv(p1, index=False)
     facts = scored[(scored.final_behaviour == "answer") & (scored.expected_behaviour == "answer")]
     pick = facts.sample(min(n_t7, len(facts)), random_state=seed).sort_values("qid")
     t7 = pd.DataFrame({"qid": pick.qid, "question": [ev.loc[q].question for q in pick.qid], "system_answer": pick.final_answer,
                        "cited_passages": pick.citation, "scorer_A_claim_supported": "", "scorer_B_claim_supported": "", "notes": ""})
     p2 = SCORE_DIR / f"{run}__{split}_T7_evidence_sheet.csv"
-    _keep_human(t7, p2, HUMAN_COLS_T7).to_csv(p2, index=False)
-    return {"correctness": p1, "t7": p2, "n_t7": len(t7)}
+    t7, dropped2 = _keep_human(t7, p2, HUMAN_COLS_T7, SAME_OUTPUT_T7)
+    t7.to_csv(p2, index=False)
+    return {"correctness": p1, "t7": p2, "n_t7": len(t7), "rescore_correctness": dropped1, "rescore_t7": dropped2}
 
 
 def _filled(df: pd.DataFrame, a: str, b: str) -> pd.DataFrame:

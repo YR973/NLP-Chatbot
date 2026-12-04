@@ -4,8 +4,7 @@ This register is for the group to check and sign off. Every student must be able
 
 ## 1. Generative AI use (disclosed)
 
-**Claude Code (Anthropic; model "Claude Sonnet 5.5", run through the Claude Code app) generated the M2 deliverables in this
-repository in one working session on 2026-11-15, at the request of a group member.** Specifically it wrote:
+**Claude Code (Anthropic; model "Claude Sonnet 5.5", run through the Claude Code app) was used for generating the code of this project** Specifically it wrote:
 
 | What | Where | Group must verify |
 |---|---|---|

@@ -11,10 +11,12 @@ from __future__ import annotations
 
 import json
 import re
+from collections import Counter
 from dataclasses import dataclass, asdict
 from pathlib import Path
 
 import pdfplumber
+from pdfplumber.utils import extract_text as chars_to_text
 
 ROOT = Path(__file__).resolve().parents[2]
 CORPUS_DIR = ROOT / "data" / "corpus"
@@ -133,7 +135,62 @@ def _law_from_label(section: str) -> tuple[str, str]:
     return (f"Law {m.group(1)}", "") if m else (section.strip(), "")
 
 
-def extract_s1(path: Path, flow: bool = False) -> list[Page]:
+def _scrambled(line_text: str, flow_text: str) -> list[str]:
+    """Words of 5+ letters in the line-sorted text that never occur in the same page's reading-order text."""
+    known = set(re.findall(r"[a-z]+", flow_text.lower()))
+    return [w for w in re.findall(r"[A-Za-z]{5,}", line_text) if w.lower() not in known]
+
+
+def _split_merged_line(chars: list[dict], main_font: str) -> list[str]:
+    """
+    Pull apart one line whose letters come from two printed lines (error-driven change 7).
+
+    The two lines always differ in font (body text vs a bold margin label, an italic footnote...), so the
+    characters are grouped by font; groups that sit side by side without overlapping (an inline bold
+    word, a bullet) are joined back together. Rotated diagram labels are dropped. The group in the page's
+    main font comes first, so the body sentence continues before the inserted label.
+    """
+    groups: dict = {}
+    for ch in chars:
+        if ch["text"].strip() and ch["upright"]:
+            groups.setdefault(ch["fontname"], []).append(ch)
+    gs = [sorted(v, key=lambda c: c["x0"]) for v in groups.values()]
+    joined = True
+    while joined and len(gs) > 1:
+        joined = False
+        for i in range(len(gs)):
+            for j in range(i + 1, len(gs)):
+                a, b = gs[i], gs[j]
+                if a[-1]["x1"] <= b[0]["x0"] + 0.5 or b[-1]["x1"] <= a[0]["x0"] + 0.5:
+                    gs[i] = sorted(a + b, key=lambda c: c["x0"])
+                    del gs[j]
+                    joined = True
+                    break
+            if joined:
+                break
+    out = []
+    for cs in gs:
+        text = chars_to_text(cs, x_tolerance=1)        # word gaps in these lines are ~2.4 pt, under the default 3
+        if text.strip(" •*"):
+            share_main = sum(c["fontname"] == main_font for c in cs) / len(cs)
+            out.append((-share_main, cs[0]["x0"], text))
+    return [t for *_, t in sorted(out)]
+
+
+def _repair_lines(crop, flow_text: str) -> str:
+    """Line-sorted text of a half page with every interleaved line replaced by its separated lines."""
+    raw = crop.extract_text() or ""
+    lines = crop.extract_text_lines(return_chars=True)
+    if "\n".join(l["text"] for l in lines) != raw:   # line grouping differs: keep the original text
+        return raw
+    main_font = Counter(c["fontname"] for c in crop.chars).most_common(1)[0][0] if crop.chars else ""
+    out = []
+    for l in lines:
+        out += _split_merged_line(l["chars"], main_font) if _scrambled(l["text"], flow_text) else [l["text"]]
+    return "\n".join(out)
+
+
+def extract_s1(path: Path, flow: bool | str = False) -> list[Page]:
     """
     Extract S1, the double-page Laws PDF, as one Page per printed page.
 
@@ -147,6 +204,14 @@ def extract_s1(path: Path, flow: bool = False) -> list[Page]:
     final chunks were affected. flow=True keeps the characters in the PDF's own reading order for the
     page text. The header, Law and page kind are still read from the line-sorted text, so the
     metadata is identical in both modes.
+
+    flow="hybrid" (error-driven change 6, tried after the frozen test run): keep the line-sorted text, but
+    switch a page to its reading-order text if the line-sorted text contains a word that the
+    reading-order text of the same page does not (an interleaved line such as "Tedmispmoriasrsya").
+
+    flow="repair" (error-driven change 7, tried after the frozen test run): keep the line-sorted text and
+    repair only the interleaved lines, by separating their characters by font (`_split_merged_line`).
+    Every other line is unchanged, so passage boundaries move as little as possible.
     """
     pages: list[Page] = []
     cur_law, cur_title = "", ""
@@ -176,8 +241,12 @@ def extract_s1(path: Path, flow: bool = False) -> list[Page]:
                     kind = "blank"
                 elif cur_law == "Contents" or text.startswith("Contents"):
                     kind = "contents"
-                if flow:                                 # metadata above comes from the line-sorted text
-                    text = _clean_flow(crop.extract_text(use_text_flow=True) or "", page_no)
+                if flow == "repair":                     # metadata above comes from the original text
+                    text = _clean_half(_repair_lines(crop, crop.extract_text(use_text_flow=True) or "").strip(), page_no)[0]
+                elif flow:
+                    ftext = _clean_flow(crop.extract_text(use_text_flow=True) or "", page_no)
+                    if flow != "hybrid" or _scrambled(text, ftext):
+                        text = ftext
                 pages.append(Page("S1", page_no, cur_law, cur_title, text, kind))
     return pages
 
@@ -216,14 +285,15 @@ def build_pages(force: bool = False, extraction: str = "lines") -> list[Page]:
     Pass force=True (or run `python -m src.chatbot.data`) after changing any extraction code or PDF;
     otherwise the old cache is silently reused.
     """
-    if extraction not in ("lines", "flow"):
+    if extraction not in ("lines", "flow", "hybrid", "repair"):
         raise ValueError(f"unknown extraction {extraction!r}")
-    cache = PROC_DIR / ("pages.jsonl" if extraction == "lines" else "pages_flow.jsonl")
+    cache = PROC_DIR / {"lines": "pages.jsonl", "flow": "pages_flow.jsonl", "hybrid": "pages_hybrid.jsonl",
+                      "repair": "pages_repair.jsonl"}[extraction]
     if cache.exists() and not force:
         return [Page(**json.loads(l)) for l in cache.read_text().splitlines()]
     PROC_DIR.mkdir(parents=True, exist_ok=True)
     pages: list[Page] = []
-    pages += extract_s1(CORPUS_DIR / SOURCES["S1"]["file"], flow=extraction == "flow")
+    pages += extract_s1(CORPUS_DIR / SOURCES["S1"]["file"], flow={"lines": False, "flow": True, "hybrid": "hybrid", "repair": "repair"}[extraction])
     pages += extract_simple(CORPUS_DIR / SOURCES["S2"]["file"], "S2")
     pages += extract_simple(CORPUS_DIR / SOURCES["S3"]["file"], "S3")
     cache.write_text("\n".join(json.dumps(asdict(p), ensure_ascii=False) for p in pages))
@@ -383,6 +453,8 @@ def build_chunks(pages: list[Page], strategy: str = "section", **kw) -> list[Chu
 
 if __name__ == "__main__":
     build_pages(force=True, extraction="flow")
+    build_pages(force=True, extraction="hybrid")
+    build_pages(force=True, extraction="repair")
     pgs = build_pages(force=True)
     from collections import Counter
     print(Counter((p.source_id, p.kind) for p in pgs))

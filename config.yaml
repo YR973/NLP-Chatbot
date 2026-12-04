@@ -15,6 +15,7 @@ chunking:
   min_words: 8             # drop title-only chunks
   sources: [S1, S3]        # which source documents are indexed (dev experiment E6: adding S2 cut Recall@1 from 0.84 to 0.64)
   section_gap: 3           # error-driven change 1 (section chunking only): tolerate a missed numbered heading (1 = strict)
+  extraction: repair       # error-driven change 7 (adopted AFTER the frozen test run): repair S1 lines whose letters were interleaved (lines = M2 original)
 retrieval:
   method: hybrid           # tfidf | bm25 | dense | hybrid (BM25 + dense fused with reciprocal rank fusion)
   k: 5                     # passages returned / logged

@@ -35,10 +35,19 @@ run exp_thr_2 'decline gate sweep (scope lexicon off)' $V1 configs/exp_thr_2.yam
 run exp_thr_4 'decline gate sweep (scope lexicon off)' $V1 configs/exp_thr_4.yaml
 run exp_thr_6 'decline gate sweep (scope lexicon off)' $V1 configs/exp_thr_6.yaml
 # ---- stage 2: adopt dev winners (config.yaml) and ablate
-run final 'FINAL system = config.yaml (fixed chunks, S1+S3, hybrid+rerank, expand neighbours, case-split rule)'
+run final 'FINAL system = config.yaml (fixed chunks, S1+S3, hybrid+rerank, expand neighbours, case-split rule, EC7 line repair)'
 run final_no_expand 'final minus neighbour expansion' --config configs/final_no_expand.yaml
 run final_no_casesplit 'final minus case-split rule' --config configs/final_no_casesplit.yaml
-# ---- after the frozen test run: error-driven change 5, found with a live-demo question (not adopted)
-run ec5_text_flow 'final + error-driven change 5 (S1 text in PDF reading order; found with a live-demo question after the test run)' --config configs/ec5_text_flow.yaml
+run final_lines 'final minus EC7 = the original M2 final system (line-sorted S1 text)' --config configs/final_lines.yaml
+# ---- after the frozen test run: three fixes for interleaved PDF lines, found with a live-demo question. EC7 (line repair) was adopted into
+#      config.yaml; EC5 and EC6 replace it with whole-page alternatives
+run ec5_text_flow 'final with EC5 instead of EC7 (all S1 pages in PDF reading order)' --config configs/ec5_text_flow.yaml
+run ec6_hybrid_extraction 'final with EC6 instead of EC7 (PDF reading order only on S1 pages with interleaved lines)' --config configs/ec6_hybrid_extraction.yaml
+# ---- after the frozen test run: shorter-answer sweep (answers were ~5x longer than the references; none adopted)
+run short_s1 'shorter answers: final with max_sentences 1 (after the frozen test run, not adopted unless noted)' --config configs/short_s1.yaml
+run short_s2 'shorter answers: final with max_sentences 2' --config configs/short_s2.yaml
+run short_s1_noexp 'shorter answers: final with max_sentences 1 and no neighbour expansion' --config configs/short_s1_noexp.yaml
+run short_gap2 'shorter answers: final keeping only sentences within 2 logits of the best' --config configs/short_gap2.yaml
+run short_gap4 'shorter answers: final keeping only sentences within 4 logits of the best' --config configs/short_gap4.yaml
 run final_qexp 'final plus colloquial query expansion' --config configs/final_qexp.yaml
 run final_section 'final with Law/section chunking' --config configs/final_section.yaml

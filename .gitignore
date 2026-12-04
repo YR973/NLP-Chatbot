@@ -229,6 +229,7 @@ data/processed/
 data/eval/all_items.csv
 outputs/logs/*
 !outputs/logs/final__test.jsonl
+!outputs/logs/final_lines__test.jsonl
 outputs/*.png
 outputs/source_inventory.csv
 outputs/t8_demo_log.csv

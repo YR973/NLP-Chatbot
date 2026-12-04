@@ -116,7 +116,8 @@ class Chatbot:
                 used = [ranked[0][0]]
                 answer = self.chunks[used[0]].text
             else:
-                answer, used = extract_answer(q_used, ranked, self.chunks, lambda q, ts: self._conf.score(q, ts), R.get("max_sentences", 3), expand=R.get("expand_neighbors", False))
+                answer, used = extract_answer(q_used, ranked, self.chunks, lambda q, ts: self._conf.score(q, ts), R.get("max_sentences", 3), expand=R.get("expand_neighbors", False),
+                                              sentence_gap=R.get("sentence_gap"))
             cites = []
             for i in used:
                 c = self.chunks[i].citation

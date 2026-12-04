@@ -142,7 +142,8 @@ def split_sentences(text: str) -> list[str]:
     return [p for p in parts if len(p.split()) >= 3]
 
 
-def extract_answer(question: str, ranked, chunks, scorer, max_sentences=3, margin=3.0, expand=False, max_words=90) -> tuple[str, list]:
+def extract_answer(question: str, ranked, chunks, scorer, max_sentences=3, margin=3.0, expand=False, max_words=90,
+                   sentence_gap=None) -> tuple[str, list]:
     """
     Build an answer from sentences quoted out of the retrieved passages. Returns (text, used chunk indices).
 
@@ -152,6 +153,9 @@ def extract_answer(question: str, ranked, chunks, scorer, max_sentences=3, margi
     expand=True (error-driven change EC2, dev Q028/Q030) also keeps the sentences right after and before
     the best one, because list items and continuations were being cut off. `max_words` is checked before
     each addition, so the answer can end up longer than that.
+
+    sentence_gap (shorter-answer experiment): if set, a ranked sentence is kept only if its logit is within
+    `sentence_gap` of the best sentence's, so weak extra sentences are dropped. None = keep the best `max_sentences`.
 
     `margin` assumes reranker logits. With retrieval.rerank=false, RRF and cosine gaps are always below 3,
     so the margin filters nothing and any S1 second passage is pooled (dev, hybrid retrieval: two passages
@@ -167,6 +171,8 @@ def extract_answer(question: str, ranked, chunks, scorer, max_sentences=3, margi
         cands += [(ci, si, t) for si, t in enumerate(sents)]
     sc = np.asarray(scorer(question, [t for _, _, t in cands]))
     chosen = set(np.argsort(-sc)[:max_sentences].tolist())          # indices into cands
+    if sentence_gap is not None:
+        chosen = {k for k in chosen if sc[k] >= sc.max() - sentence_gap}
     if expand:
         b = int(np.argmax(sc))
         for off in (1, -1):                      # next sentence first: continuations/bullets follow the best sentence

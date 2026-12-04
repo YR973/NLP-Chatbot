@@ -1,5 +1,5 @@
 # Baseline = the M1 design carried forward: fixed 150-word page chunks, TF-IDF, whole top passage returned, no decline/clarify/follow-up.
 name: baseline
-chunking: {strategy: fixed, max_words: 150, overlap: 30, heading_context: false, drop_front_matter: false, min_words: 0, sources: [S1, S3]}
+chunking: {strategy: fixed, max_words: 150, overlap: 30, heading_context: false, drop_front_matter: false, min_words: 0, sources: [S1, S3], extraction: lines}
 retrieval: {method: tfidf, k: 5, rerank: false}
 response: {mode: passage, decline: false, clarify: false, followup: false}

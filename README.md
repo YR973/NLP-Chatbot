@@ -40,7 +40,7 @@ Every query is appended to `outputs/logs/queries.jsonl` (retrieved passage IDs, 
 ## Evaluation
 ```bash
 scripts/run_dev_experiments.sh                                   # all dev experiments (keeps test rows of the log) -> outputs/experiment_log.csv (about 6-8 min)
-scripts/run_test.sh          # baseline, design_v1 and final on the FROZEN test split, once each, under --assert-offline (about 1 min)
+scripts/run_test.sh          # baseline, design_v1, final_lines (original M2 final) and final on the FROZEN test split, once each, under --assert-offline (about 1 min)
 .venv/bin/jupyter nbconvert --to notebook --execute --inplace chatbot_M2_football.ipynb
 ```
 Raw outputs (every question, answer, retrieved IDs, scores): `outputs/runs/<name>__<split>.jsonl` and `..._scored.csv`.
@@ -55,22 +55,26 @@ with `--config configs/your.yaml` and no code edit; the change is logged in `out
 
 ## Evaluation data and the frozen test set
 `data/eval/dev.csv` (50) and `data/eval/test.csv` (50): T1 40, T2 20, T3 15, T4 10, T5 10, T6 5 across both. Paraphrases stay in the
-same split as their original. `data/eval/test_frozen.json` holds the freeze date and SHA-256; all tuning used `dev.csv` only, and
-`run_experiment --split test` refuses to run if the file changed. Gold labels are **pages** (`S1:109`), not chunk IDs, so chunking
+same split as their original. `data/eval/test_frozen.json` holds the freeze date and SHA-256, and `run_experiment --split test` refuses to run
+if the file changed. All tuning used `dev.csv` only, with one exception: **EC7** (repair of PDF lines whose letters were interleaved) was found and
+adopted **after** the first test run, and test results of it and of the alternatives tried (EC5, EC6, shorter answers) were seen before the choice.
+EC7 was chosen as the smallest change (it edits only the 184 broken lines), not for its test score. The original final system's test result is kept
+as the `final_lines` row of `outputs/experiment_log.csv`; the final system was then run once more on test. Gold labels are **pages** (`S1:109`), not chunk IDs, so chunking
 experiments stay comparable. `alt_gold_pages` (S2/S3 pages that repeat the fact) are **auto-suggested** by a deterministic rule.
 
 ## Human checks still owed by the group (nothing below was done by the AI, and none of it is faked)
-1. **Hand-check Q014-Q100, and the M2 fields of Q001-Q013** (gold pages, evidence, key facts, the rewritten Q009/Q010 answers) against the PDFs and fill `checked_by` (currently `PENDING`; the evidence phrases are only machine-checked). `make_sheets` never overwrites scores you have typed into the sheets.
+1. **Hand-check Q014-Q100, and the M2 fields of Q001-Q013** (gold pages, evidence, key facts, the rewritten Q009/Q010 answers) against the PDFs and fill `checked_by` (currently `PENDING`; the evidence phrases are only machine-checked). `make_sheets` never overwrites scores you have typed into the sheets; it clears a typed score only if that question's answer has changed, and lists those questions.
 2. **Score the test outputs by hand** with two scorers: fill `scorer_A` / `scorer_B` in `outputs/scoring/*_correctness_sheet.csv`
    (0/1/2), settle differences from the sources into `settled_score`; do the **T7** evidence check in `*_T7_evidence_sheet.csv`
-   (20 answers). The notebook (sections 6-7) computes human correctness, kappa and faithfulness once the sheets are filled and prints
+   (20 answers). The notebook (section 11) computes human correctness, kappa and faithfulness once the sheets are filled and prints
    "pending" until then. The `auto_score`/`key_fact_cov` columns are an automatic proxy and **not** human judgement.
 3. Spot-check `alt_gold_pages`; write the learning reflections and contribution record in `appendices/`; update the work log.
 
 ## Deviations from the M1 plan (decisions, with reasons)
 * **No generative LLM** (M1 planned Llama 3.2 3B via Ollama). Decided at M2 by the member who ran the AI-assisted session (**to be confirmed by the group**): extractive answers only: the spec allows
   full marks without an LLM, every claim stays traceable to a cited page, and nothing large has to be installed. The cost is
-  low EM/ROUGE against the free-text references (answers are quoted sentences) - discussed in the notebook.
+  low EM/ROUGE against the free-text references (answers are quoted sentences), and answers that can be long, start mid-sentence or quote
+  weakly matching sentences when retrieval misses (cause and example in notebook section 12).
 * S2 and S3 were added to the corpus (M1 loaded S1 only); an experiment (E6) measures their effect.
 * The double-page S1 PDF is split into printed pages (page n of the PDF holds printed pages 2n-2 and 2n-1).
 * Hardware is the Apple M4 machine above, not M1's Windows laptop.
