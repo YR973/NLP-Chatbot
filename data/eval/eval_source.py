@@ -1,10 +1,10 @@
 """Master list of the 100 evaluation items (source of truth for dev.csv / test.csv).
 
-PROVENANCE (see ATTRIBUTION.md): Q001-Q013 are the 13 items written by the group for M1 (their written_by is kept as submitted in M1 and checked_by names the M1 checker, who also checked the M2 fields on 2026-12-05: gold pages,
+PROVENANCE (see ATTRIBUTION.md): Q001-Q013 are the 13 items written by the group for M1 (their written_by is kept as submitted in M1 and checked_by reads '<M1 checker> (M1 text); M2 fields PENDING': gold pages,
 evidence phrases, key facts, the clarification replies and the rewritten Q009/Q010 reference answers were added by the AI at M2).
 Q014-Q100 were DRAFTED BY AI (Claude Code) from the corpus text at M2 and are marked ai_drafted=True,
-written_by="AI draft (Claude Code)", checked_by="PENDING" until a member hand-checked the item; the CHECKED_BY blocks at the end hold the names
-(see README, "Human checks").
+written_by="AI draft (Claude Code)", checked_by="PENDING": the group must hand-check each one before the
+frozen test set is treated as final (see README, "Human checks still owed").
 
 Columns written to the CSV files
   gold_pages      pages (S1:<printed page>) that contain the answer. Retrieval hit = retrieved chunk touches one.
@@ -74,7 +74,7 @@ for r in M1:
     ctx = r["context"].split(": ", 1)[1] if r["context"] else ""
     d = Q(r["qid"], r["test_case"], "dev", r["question"], ref, x["gold"], x["ev"], x["kf"], beh=r["expected_behaviour"],
           par=r["paraphrase_of"], ctx=ctx, cq=x.get("cq", ""), reply=x.get("reply", ""), loc=r["source_location"])
-    d.update(written_by=r["written_by"], checked_by=r["checked_by"], ai_drafted=r["ai_drafted"])
+    d.update(written_by=r["written_by"], checked_by=f'{r["checked_by"]} (M1 text); M2 fields PENDING', ai_drafted=r["ai_drafted"])
     if r["qid"] in ("Q011", "Q012"):
         d["reference_answer"] = r["reference_answer"]
     ITEMS.append(d)
@@ -241,7 +241,7 @@ for split, ctx, q, ref, g, ev, kf, loc in T6:
 assert n == 101 and len(ITEMS) == 100, (n, len(ITEMS))
 
 # ------------------------------------------------------------------ hand-check of the 50 test items (M2, December 2026)
-# Each test item was checked against the source PDFs by one member, whose name replaces "PENDING" in checked_by. Dev items: next block.
+# Each test item was checked against the source PDFs by one member, whose name replaces "PENDING" in checked_by. Dev items are not covered.
 CHECKED_BY = {
     "Yousef Roudani": "Q015 Q017 Q019 Q021 Q023 Q025 Q027 Q029 Q031 Q033 Q035 Q037 Q039 Q041 Q043 Q045 Q046",
     "Abdullah Al-Sharafi": "Q047 Q048 Q049 Q051 Q053 Q055 Q057 Q059 Q061 Q063 Q065 Q066 Q067 Q074 Q075 Q076 Q077",
@@ -254,16 +254,15 @@ for d in ITEMS:
         d["checked_by"] = _checker[d["qid"]]
 assert len(_checker) == 50
 
-# ------------------------------------------------------------------ hand-check of the AI-drafted dev items (M2, 2026-12-05)
-# Names as entered by the members in dev.csv. Q001-Q013 keep their M1 checker, who also checked their M2 fields.
-CHECKED_BY_DEV = {
+# ------------------------------------------------------------------ hand-check of the dev items (M2, December 2026)
+# Same check as for the test items, one member per item. Q001-Q013 (M1 items) are added here once their M2 fields are checked.
+DEV_CHECKED_BY = {
     "abdullah": "Q014 Q016 Q018 Q020 Q022 Q070 Q071 Q072 Q073 Q081 Q082 Q083 Q089 Q090 Q091 Q098",
-    "yousef": "Q024 Q026 Q028 Q030 Q032 Q034 Q036 Q038 Q040 Q042 Q044",
     "omar": "Q050 Q052 Q054 Q056 Q058 Q060 Q062 Q064 Q068 Q069",
+    "yousef": "Q024 Q026 Q028 Q030 Q032 Q034 Q036 Q038 Q040 Q042 Q044",
 }
-_checker_dev = {q: name for name, qs in CHECKED_BY_DEV.items() for q in qs.split()}
+_dev_checker = {q: name for name, qs in DEV_CHECKED_BY.items() for q in qs.split()}
 for d in ITEMS:
-    if d["qid"] in _checker_dev:
+    if d["qid"] in _dev_checker:
         assert d["split"] == "dev" and d["checked_by"] == "PENDING", d["qid"]
-        d["checked_by"] = _checker_dev[d["qid"]]
-assert len(_checker_dev) == 37
+        d["checked_by"] = _dev_checker[d["qid"]]
