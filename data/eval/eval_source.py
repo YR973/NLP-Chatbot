@@ -253,3 +253,16 @@ for d in ITEMS:
         assert d["split"] == "test" and d["checked_by"] == "PENDING", d["qid"]
         d["checked_by"] = _checker[d["qid"]]
 assert len(_checker) == 50
+
+# ------------------------------------------------------------------ hand-check of the dev items (M2, December 2026)
+# Same check as for the test items, one member per item. Q001-Q013 (M1 items) are added here once their M2 fields are checked.
+DEV_CHECKED_BY = {
+    "abdullah": "Q014 Q016 Q018 Q020 Q022 Q070 Q071 Q072 Q073 Q081 Q082 Q083 Q089 Q090 Q091 Q098",
+    "omar": "Q050 Q052 Q054 Q056 Q058 Q060 Q062 Q064 Q068 Q069",
+    "yousef": "Q024 Q026 Q028 Q030 Q032 Q034 Q036 Q038 Q040 Q042 Q044",
+}
+_dev_checker = {q: name for name, qs in DEV_CHECKED_BY.items() for q in qs.split()}
+for d in ITEMS:
+    if d["qid"] in _dev_checker:
+        assert d["split"] == "dev" and d["checked_by"] == "PENDING", d["qid"]
+        d["checked_by"] = _dev_checker[d["qid"]]
