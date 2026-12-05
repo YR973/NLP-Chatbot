@@ -5,7 +5,7 @@ Drafted on 2026-12-05 from the git history, `ATTRIBUTION.md` and the notebook.
 | Component | Owner | What was done | Reviewer | Outcome | Evidence |
 |---|---|---|---|---|---|
 | Data pipeline (`data.py`), evaluation harness (`evaluate.py`, `metrics.py`, `evalset.py`, `scoring.py`) | Abdullah Al-Sharafi (M1 plan) | Code generated with Claude Code, used as a tool by all members (see `ATTRIBUTION.md`) | Yousef Roudani | In the final system | commits `47e57a9`, `143ca94` |
-| Retrieval (`retrieve.py`) | Yousef Roudani (M1 plan) | Code generated with Claude Code, used as a tool by all members (see `ATTRIBUTION.md`) | Omar Ahmed AL-Hamimi | Hybrid BM25 + dense with reranker chosen (E3, E4) | commits `47e57a9`, `143ca94` |
+| Retrieval (`retrieve.py`) | Yousef Roudani | Code generated with Claude Code, used as a tool by all members (see `ATTRIBUTION.md`) | Omar Ahmed AL-Hamimi | Hybrid BM25 + dense with reranker chosen (E3, E4) | commits `47e57a9`, `143ca94` |
 | Response generation (`respond.py`, `pipeline.py`) | Omar Ahmed AL-Hamimi (M1 plan) | Code generated with Claude Code, used as a tool by all members (see `ATTRIBUTION.md`) | Abdullah Al-Sharafi | Extractive answers, decline and clarify rules | commits `47e57a9`, `143ca94` |
 | Evaluation questions Q001-Q013 | Group (M1) | Written and checked for M1 | Abdullah Al-Sharafi | In `data/eval/` | `data/eval/eval_source.py` |
 | Evaluation questions Q014-Q100 | AI draft (Claude Code) | Questions, reference answers, gold pages, key facts | Abdullah Al-Sharafi (see verification notes) | Evidence and reference answers confirmed against the PDFs; `checked_by` not yet filled | `appendices/verification_notes.md` |
