@@ -1,0 +1,3 @@
+# Final system minus EC7 = the original M2 final system (line-sorted S1 text), as run once on the frozen test set.
+name: final_lines
+chunking: {extraction: lines}

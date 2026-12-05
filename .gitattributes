@@ -1,0 +1,2 @@
+# keep CSV files byte-identical on every OS, so the SHA-256 of the frozen test set (data/eval/test_frozen.json) still matches
+*.csv -text

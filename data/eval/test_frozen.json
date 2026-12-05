@@ -1,12 +1,16 @@
 {
   "file": "data/eval/test.csv",
   "n_items": 50,
-  "sha256": "0481a279650594612d2111b28f9816ad875c40e84decfa963eb02d1221f2fa42",
-  "frozen_on": "2026-11-15",
+  "sha256": "77f4c082a410a91abaf1417fa17a30b0b6dfa87d102daceee4a2b401a04c8371",
+  "frozen_on": "2026-12-05",
   "history": [
     {
       "frozen_on": "2026-11-15",
       "sha256": "cfbd59233dd45d7f1de0c37595ece3a40757fd059c055e02f9c858df35161a13"
+    },
+    {
+      "frozen_on": "2026-11-15",
+      "sha256": "0481a279650594612d2111b28f9816ad875c40e84decfa963eb02d1221f2fa42"
     }
   ],
   "rule": "Test questions/answers are never used in prompts, thresholds, index or tuning; all tuning uses dev.csv only."

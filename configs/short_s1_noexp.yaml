@@ -1,0 +1,2 @@
+name: short_s1_noexp
+response: {max_sentences: 1, expand_neighbors: false}

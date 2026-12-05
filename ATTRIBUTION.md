@@ -4,7 +4,7 @@ This register is for the group to check and sign off. Every student must be able
 
 ## 1. Generative AI use (disclosed)
 
-**Claude Code (Anthropic; model "Claude Sonnet 5.5", run through the Claude Code app) was used for generating the code of this project** Specifically it wrote:
+**Claude Code (Anthropic; model "Claude Sonnet 5.5", run through the Claude Code app) was used as a tool by all members, for generating the code of this project.** Specifically it wrote:
 
 | What | Where | Group must verify |
 |---|---|---|
@@ -12,16 +12,21 @@ This register is for the group to check and sign off. Every student must be able
 | Retrievers (TF-IDF, BM25, dense, RRF hybrid, cross-encoder rerank) | `src/chatbot/retrieve.py` | that each member can explain RRF and the cross-encoder |
 | Response logic: scope list, clarification rules, follow-up rewrite, query expansion, extractive answer | `src/chatbot/respond.py`, `pipeline.py` | rule lists are hand-written heuristics, not learned |
 | Metrics and evaluation harness, experiment runner, offline guard, CLI | `metrics.py`, `evaluate.py`, `run_experiment.py`, `offline.py`, `cli.py` | re-compute 3 metrics by hand on toy data |
-| **87 of the 100 evaluation questions** (Q014-Q100), reference answers, gold pages, evidence phrases, key facts | `data/eval/eval_source.py` | **every item must be checked against the PDF by a member (see `checked_by`)** |
+| **87 of the 100 evaluation questions** (Q014-Q100), reference answers, gold pages, evidence phrases, key facts | `data/eval/eval_source.py` | **every item checked against the PDF by a member (see `checked_by`): done for the 50 test items, still open for the dev items** |
 | Scoring sheets, kappa code | `src/chatbot/scoring.py` | fill the sheets by hand |
 | Docstrings, code comments and the code guide (added 2026-12-01, a later session; comments only, no code change) | `src/`, `scripts/`, `cli.py`, `tests/`, `docs/CODE_GUIDE.md` | read the guide against the code |
-| Notebook, README, this register, appendix templates | `chatbot_M2_football.ipynb`, `README.md`, `appendices/` | read and edit |
+| Notebook, README, this register, appendix templates (filled in by the members) | `chatbot_M2_football.ipynb`, `README.md`, `appendices/` | read and edit |
 
 The 13 questions Q001-Q013 were written and checked by the group for M1 (M1 had marked them `ai_drafted=True`; `written_by` is kept as submitted).
 **At M2 the AI added gold pages, evidence phrases, key facts, clarification replies and rewrote the reference answers of Q009 and Q010, so `checked_by` now reads "<M1 checker> (M1 text); M2 fields PENDING".**
 
-Nothing the AI wrote was run through an online model at evaluation time. No online LLM was used as a judge.
-**Learning reflections, contribution record and all human scores are NOT written by the AI; they are blank templates for the members.**
+The chatbot and its automatic evaluation use no online model at any point.
+
+**Human scoring and checks.** Two members scored the 50 final test answers independently and settled the 4 disagreements together from the source pages.
+Scorer A (Abdullah Al-Sharafi) used Claude Code as an assistant for the correctness scores and the T7 evidence check; Scorer B (Yousef Roudani) scored by hand.
+Claude Code is an online model, so Scorer A's scores are not purely human judgements; they are reported with this disclosure. The checks of the notebook and
+the evaluation set in `appendices/verification_notes.md` were also made with Claude Code as an assistant.
+**The learning reflections (notebook Appendix D) were written by each member, and the contribution record (Appendix C) was completed by the group.**
 
 ## 2. Reused open-source software and models
 

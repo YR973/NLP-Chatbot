@@ -7,7 +7,8 @@ It explains the Laws; it is not an official decision maker (the referee's decisi
 
 * Technical report (Jupyter notebook): **`chatbot_M2_football.ipynb`**
 * Attribution register (incl. disclosure that Claude Code wrote the M2 code and drafted 87 eval questions): **`ATTRIBUTION.md`**
-* Appendices: experiment log `outputs/experiment_log.csv`; templates for reflections and contribution record in `appendices/`
+* Appendices, all inside the notebook: A experiment log (also `outputs/experiment_log.csv`), B attribution register, C contribution record,
+  D learning reflections; the group's checks of the notebook and evaluation set are in `appendices/verification_notes.md`
 
 ## Hardware and versions (what the reported numbers were produced on)
 Apple **M4 (10 cores), 16 GB RAM**, macOS (Darwin 27), **CPU only** (no GPU/MPS used), Python **3.14.5**, PyTorch 2.15.0,
@@ -62,16 +63,21 @@ EC7 was chosen as the smallest change (it edits only the 184 broken lines), not 
 as the `final_lines` row of `outputs/experiment_log.csv`; the final system was then run once more on test. Gold labels are **pages** (`S1:109`), not chunk IDs, so chunking
 experiments stay comparable. `alt_gold_pages` (S2/S3 pages that repeat the fact) are **auto-suggested** by a deterministic rule.
 
-## Human checks still owed by the group (nothing below was done by the AI, and none of it is faked)
-1. **Hand-check Q014-Q100, and the M2 fields of Q001-Q013** (gold pages, evidence, key facts, the rewritten Q009/Q010 answers) against the PDFs and fill `checked_by` (currently `PENDING`; the evidence phrases are only machine-checked). `make_sheets` never overwrites scores you have typed into the sheets; it clears a typed score only if that question's answer has changed, and lists those questions.
-2. **Score the test outputs by hand** with two scorers: fill `scorer_A` / `scorer_B` in `outputs/scoring/*_correctness_sheet.csv`
-   (0/1/2), settle differences from the sources into `settled_score`; do the **T7** evidence check in `*_T7_evidence_sheet.csv`
-   (20 answers). The notebook (section 11) computes human correctness, kappa and faithfulness once the sheets are filled and prints
-   "pending" until then. The `auto_score`/`key_fact_cov` columns are an automatic proxy and **not** human judgement.
-3. Spot-check `alt_gold_pages`; write the learning reflections and contribution record in `appendices/`; update the work log.
+**Freeze dates.** The test set was frozen on 2026-11-15, before any test run. It was frozen again on 2026-12-05, after the test runs, only to record
+in `checked_by` which member hand-checked each test item; no question, answer or label changed, and the earlier hashes are kept in `test_frozen.json`.
+
+## Human checks
+1. **Hand-check of the evaluation set against the PDFs** (`checked_by`): done for the 50 test items (Yousef Roudani Q015-Q046,
+   Abdullah Al-Sharafi Q047-Q077, Omar Ahmed AL-Hamimi Q078-Q100). **Still open:** the 50 dev items, including the M2 fields of Q001-Q013
+   (gold pages, evidence, key facts, the rewritten Q009/Q010 answers).
+2. **Human scoring of the final test outputs:** done. Two scorers filled `scorer_A` / `scorer_B` (0/1/2) in `outputs/scoring/final__test_correctness_sheet.csv`
+   and settled the 4 disagreements from the sources in `settled_score`; both did the **T7** evidence check (20 answers). Scorer A used Claude Code as an
+   assistant (disclosed in `ATTRIBUTION.md`). Results in notebook Section 11. The `auto_score`/`key_fact_cov` columns are an automatic proxy and **not**
+   human judgement. `make_sheets` never overwrites typed scores; it clears a score only if that question's answer has changed, and lists those questions.
+3. Contribution record and learning reflections: done (notebook Appendices C and D). **Still open:** spot-check `alt_gold_pages`; the Wi-Fi-off T10 run (above).
 
 ## Deviations from the M1 plan (decisions, with reasons)
-* **No generative LLM** (M1 planned Llama 3.2 3B via Ollama). Decided at M2 by the member who ran the AI-assisted session (**to be confirmed by the group**): extractive answers only: the spec allows
+* **No generative LLM** (M1 planned Llama 3.2 3B via Ollama). Decided by the group at M2: extractive answers only: the spec allows
   full marks without an LLM, every claim stays traceable to a cited page, and nothing large has to be installed. The cost is
   low EM/ROUGE against the free-text references (answers are quoted sentences), and answers that can be long, start mid-sentence or quote
   weakly matching sentences when retrieval misses (cause and example in notebook section 12).
@@ -87,7 +93,7 @@ src/chatbot/                 data, retrieve, respond, pipeline, metrics, evaluat
 data/corpus/                 S1, S2, S3 PDFs                 data/processed/  pages.jsonl (built from the PDFs, not committed)
 data/eval/                   eval_source.py (master), dev.csv, test.csv, test_frozen.json
 outputs/                     experiment_log.csv, runs/ (raw outputs), logs/final__test.jsonl (query log), scoring/ (human sheets)
-appendices/                  reflection + contribution templates
+appendices/                  contribution_record.md and verification_notes.md (the report's appendices A-D are in the notebook)
 ```
 
 This branch holds only the M2 deliverables. The M1 notebook, code guide, unit checks and notebook builder, some of which `ATTRIBUTION.md` mentions, are on branch `m2-chatbot`.

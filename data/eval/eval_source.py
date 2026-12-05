@@ -239,3 +239,17 @@ for split, ctx, q, ref, g, ev, kf, loc in T6:
     qid = f"Q{n:03d}"; n += 1
     ITEMS.append(Q(qid, "T6", split, q, ref, g, ev, kf, ctx=ctx, loc=loc))
 assert n == 101 and len(ITEMS) == 100, (n, len(ITEMS))
+
+# ------------------------------------------------------------------ hand-check of the 50 test items (M2, December 2026)
+# Each test item was checked against the source PDFs by one member, whose name replaces "PENDING" in checked_by. Dev items are not covered.
+CHECKED_BY = {
+    "Yousef Roudani": "Q015 Q017 Q019 Q021 Q023 Q025 Q027 Q029 Q031 Q033 Q035 Q037 Q039 Q041 Q043 Q045 Q046",
+    "Abdullah Al-Sharafi": "Q047 Q048 Q049 Q051 Q053 Q055 Q057 Q059 Q061 Q063 Q065 Q066 Q067 Q074 Q075 Q076 Q077",
+    "Omar Ahmed AL-Hamimi": "Q078 Q079 Q080 Q084 Q085 Q086 Q087 Q088 Q092 Q093 Q094 Q095 Q096 Q097 Q099 Q100",
+}
+_checker = {q: name for name, qs in CHECKED_BY.items() for q in qs.split()}
+for d in ITEMS:
+    if d["qid"] in _checker:
+        assert d["split"] == "test" and d["checked_by"] == "PENDING", d["qid"]
+        d["checked_by"] = _checker[d["qid"]]
+assert len(_checker) == 50
