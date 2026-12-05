@@ -5,6 +5,7 @@ and *Circular no. 32* (S3). It retrieves passages, answers with extracted senten
 (e.g. `S1, Law 11 - Offside, §4, p. 111`), asks one clarifying question when a detail is missing, and declines out-of-scope questions.
 It explains the Laws; it is not an official decision maker (the referee's decision is final).
 
+* Repository: https://github.com/YR973/NLP-Chatbot (branch `main`)
 * Technical report (Jupyter notebook): **`chatbot_M2_football.ipynb`**
 * Attribution register (incl. disclosure that Claude Code wrote the M2 code and drafted 87 eval questions): **`ATTRIBUTION.md`**
 * Appendices, all inside the notebook: A experiment log (also `outputs/experiment_log.csv`), B attribution register, C contribution record,
