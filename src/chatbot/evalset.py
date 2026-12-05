@@ -46,7 +46,7 @@ def suggest_alt_gold(row, pages) -> str:
 
     A page qualifies if it contains ALL key facts of the item and at least 60% of the content stems of
     the question (plus the T4 reply). At most the best 2 pages are returned. This is a deterministic
-    rule, not hand labelling: the group should spot-check it (README, "Human checks still owed").
+    rule, not hand labelling: the group should spot-check it (README, "Human checks").
     """
     from .retrieve import tokenize
     from .metrics import key_fact_coverage

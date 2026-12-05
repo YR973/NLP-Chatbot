@@ -52,7 +52,7 @@ with `--config configs/your.yaml` and no code edit; the change is logged in `out
 * `--assert-offline` installs a guard (`src/chatbot/offline.py`) that raises on non-loopback `socket.connect` calls and DNS lookups (not a full network block) and sets
   `HF_HUB_OFFLINE=1`; the final test evaluations were run under it (`offline_guard_blocked_calls` = 0 in `outputs/experiment_log.csv`; the notebook also runs under it from Section 2 onward).
 * This is evidence about the Python process, **not** a substitute for the real demo condition. **Before M3, switch Wi-Fi off and run
-  `cli.py` from a clean start** (T10) and tick it off here: `[done] done by yousef`.
+  `cli.py` from a clean start** (T10) and tick it off here: `[done] done by yousef on 2026-12-05`.
 
 ## Evaluation data and the frozen test set
 `data/eval/dev.csv` (50) and `data/eval/test.csv` (50): T1 40, T2 20, T3 15, T4 10, T5 10, T6 5 across both. Paraphrases stay in the
@@ -68,13 +68,13 @@ in `checked_by` which member hand-checked each test item; no question, answer or
 
 ## Human checks
 1. **Hand-check of the evaluation set against the PDFs** (`checked_by`): done for the 50 test items (Yousef Roudani Q015-Q046,
-   Abdullah Al-Sharafi Q047-Q077, Omar Ahmed AL-Hamimi Q078-Q100). **Still open:** the 50 dev items, including the M2 fields of Q001-Q013
-   (gold pages, evidence, key facts, the rewritten Q009/Q010 answers).
+   Abdullah Al-Sharafi Q047-Q077, Omar Ahmed AL-Hamimi Q078-Q100) and for all 50 dev items, including the M2 fields of Q001-Q013
+   (gold pages, evidence, key facts, the rewritten Q009/Q010 answers), checked by their M1 checkers.
 2. **Human scoring of the final test outputs:** done. Two scorers filled `scorer_A` / `scorer_B` (0/1/2) in `outputs/scoring/final__test_correctness_sheet.csv`
    and settled the 4 disagreements from the sources in `settled_score`; both did the **T7** evidence check (20 answers). Scorer A used Claude Code as an
    assistant (disclosed in `ATTRIBUTION.md`). Results in notebook Section 11. The `auto_score`/`key_fact_cov` columns are an automatic proxy and **not**
    human judgement. `make_sheets` never overwrites typed scores; it clears a score only if that question's answer has changed, and lists those questions.
-3. Contribution record and learning reflections: done (notebook Appendices C and D). **Still open:** spot-check `alt_gold_pages`; the Wi-Fi-off T10 run (above).
+3. Contribution record and learning reflections: done (notebook Appendices C and D). The Wi-Fi-off T10 run was done on 2026-12-05 (above). **Still open:** spot-check `alt_gold_pages`.
 
 ## Deviations from the M1 plan (decisions, with reasons)
 * **No generative LLM** (M1 planned Llama 3.2 3B via Ollama). Decided by the group at M2: extractive answers only: the spec allows
