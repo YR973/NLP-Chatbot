@@ -52,7 +52,7 @@ with `--config configs/your.yaml` and no code edit; the change is logged in `out
 * `--assert-offline` installs a guard (`src/chatbot/offline.py`) that raises on non-loopback `socket.connect` calls and DNS lookups (not a full network block) and sets
   `HF_HUB_OFFLINE=1`; the final test evaluations were run under it (`offline_guard_blocked_calls` = 0 in `outputs/experiment_log.csv`; the notebook also runs under it from Section 2 onward).
 * This is evidence about the Python process, **not** a substitute for the real demo condition. **Before M3, switch Wi-Fi off and run
-  `cli.py` from a clean start** (T10) and tick it off here: `[ ] done by ____ on ____`.
+  `cli.py` from a clean start** (T10) and tick it off here: `[done] done by yousef`.
 
 ## Evaluation data and the frozen test set
 `data/eval/dev.csv` (50) and `data/eval/test.csv` (50): T1 40, T2 20, T3 15, T4 10, T5 10, T6 5 across both. Paraphrases stay in the
