@@ -16,6 +16,7 @@ This register is for the group to check and sign off. Every student must be able
 | Scoring sheets, kappa code | `src/chatbot/scoring.py` | fill the sheets by hand |
 | Docstrings, code comments and the code guide (added 2026-12-01, a later session; comments only, no code change) | `src/`, `scripts/`, `cli.py`, `tests/`, `docs/CODE_GUIDE.md` | read the guide against the code |
 | Notebook, README, this register, appendix templates (filled in by the members) | `chatbot_M2_football.ipynb`, `README.md`, `appendices/` | read and edit |
+| M3 additions: query trace, PDF download, optional `exclude_laws` setting and its experiments, change log, final notebook sections | `scripts/trace_query.py`, `data.py`, `pipeline.py`, `configs/m3_no_law_changes.yaml`, `CHANGELOG.md`, `chatbot_final.ipynb` | read and explain each |
 
 The 13 questions Q001-Q013 were written and checked by the group for M1 (M1 had marked them `ai_drafted=True`; `written_by` is kept as submitted).
 **At M2 the AI added gold pages, evidence phrases, key facts, clarification replies and rewrote the reference answers of Q009 and Q010, and their M1 checkers checked these M2 fields on 2026-12-05 (`checked_by` names them).**
@@ -50,4 +51,4 @@ Exact versions: `requirements.txt` (`pip freeze`). **No generative LLM is used**
 
 S1 IFAB *Laws of the Game 2026/27* (double-page PDF), S2 IFAB *Football Rules - simplified Laws of the Game by category 2026/27*,
 S3 IFAB *Circular no. 32* (140th AGM decisions, 31 March 2026). Downloaded from theifab.com; used locally for coursework only and
-not redistributed (the PDFs are in `data/corpus/` of a private course repository; remove them before making the repository public).
+not redistributed: the PDFs are in `data/corpus/` of a private course repository (remove them before making it public). If one is missing, `src/chatbot/data.py` downloads it from IFAB's own sites.

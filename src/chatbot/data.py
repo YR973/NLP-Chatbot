@@ -9,8 +9,12 @@ Generated with Claude Code (see ATTRIBUTION.md).
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
+import shutil
+import ssl
+import urllib.request
 from collections import Counter
 from dataclasses import dataclass, asdict
 from pathlib import Path
@@ -22,10 +26,18 @@ ROOT = Path(__file__).resolve().parents[2]
 CORPUS_DIR = ROOT / "data" / "corpus"
 PROC_DIR = ROOT / "data" / "processed"
 
+# The PDFs are in data/corpus/ (IFAB's copyright: private repository only). `ensure_sources` downloads any that are missing from IFAB's own sites.
+# sha256 pins the exact edition, because gold labels and citations depend on its page numbers.
 SOURCES = {
-    "S1": {"file": "S1_laws_of_the_game_2026_27.pdf", "spread": True},
-    "S2": {"file": "S2_football_rules_simplified.pdf", "spread": False},
-    "S3": {"file": "S3_circular_32_agm_2026.pdf", "spread": False},
+    "S1": {"file": "S1_laws_of_the_game_2026_27.pdf", "spread": True,
+           "url": "https://downloads.theifab.com/downloads/laws-of-the-game-202627-double-pages?l=en",
+           "sha256": "db0ed5d111e261dfff50ff59596ce352eabe9f71b60b6ba9c153bf6d8063abf3"},
+    "S2": {"file": "S2_football_rules_simplified.pdf", "spread": False,
+           "url": "https://www.footballrules.com/pdf/43623/1780500686-theifab_football-rules-202627.pdf",
+           "sha256": "d5af8d36a1d8034407581205fcebca9016f2b6bd882702cc16633f216fe8d1bc"},
+    "S3": {"file": "S3_circular_32_agm_2026.pdf", "spread": False,
+           "url": "https://downloads.theifab.com/downloads/circular-32?l=en",
+           "sha256": "debb841ec9dc9188e2c92ea3110ecba8c52240abbf940bd5f92d2f1bb68c69db"},
 }
 
 # Running header of an S1 right-hand page: 'Laws of the Game 2026/27 | Law 9 | The Ball in and out of Play 101'.
@@ -276,6 +288,34 @@ def extract_simple(path: Path, source_id: str) -> list[Page]:
     return pages
 
 
+def ensure_sources() -> None:
+    """
+    Download each source PDF that is missing from data/corpus/ (about 26 MB in total). Files already there are left alone.
+
+    Needs the network only while a PDF is missing. A download is kept only if its SHA-256 matches; otherwise it is
+    deleted and an error says which file to fetch by hand.
+    """
+    import certifi
+    for sid, src in SOURCES.items():
+        dest = CORPUS_DIR / src["file"]
+        if dest.exists():
+            continue
+        CORPUS_DIR.mkdir(parents=True, exist_ok=True)
+        part = dest.with_suffix(".part")
+        print(f"{sid}: {src['file']} is missing, downloading it from {src['url']}")
+        try:
+            req = urllib.request.Request(src["url"], headers={"User-Agent": "python-urllib"})
+            with urllib.request.urlopen(req, timeout=60, context=ssl.create_default_context(cafile=certifi.where())) as r, part.open("wb") as f:
+                shutil.copyfileobj(r, f)
+            if hashlib.sha256(part.read_bytes()).hexdigest() != src["sha256"]:
+                raise ValueError("the downloaded file is not the expected edition (SHA-256 differs)")
+            part.replace(dest)
+        except (OSError, ValueError) as e:
+            part.unlink(missing_ok=True)
+            raise RuntimeError(f"Could not get {src['file']}: {e}. Run `python -m src.chatbot.data` once with the network on, "
+                               f"or download {src['url']} and save it as {dest}.") from e
+
+
 def build_pages(force: bool = False, extraction: str = "lines") -> list[Page]:
     """
     Return all pages of all sources, using data/processed/pages.jsonl (pages_flow.jsonl) as a cache.
@@ -291,6 +331,7 @@ def build_pages(force: bool = False, extraction: str = "lines") -> list[Page]:
                       "repair": "pages_repair.jsonl"}[extraction]
     if cache.exists() and not force:
         return [Page(**json.loads(l)) for l in cache.read_text().splitlines()]
+    ensure_sources()
     PROC_DIR.mkdir(parents=True, exist_ok=True)
     pages: list[Page] = []
     pages += extract_s1(CORPUS_DIR / SOURCES["S1"]["file"], flow={"lines": False, "flow": True, "hybrid": "hybrid", "repair": "repair"}[extraction])

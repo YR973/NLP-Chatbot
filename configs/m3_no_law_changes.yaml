@@ -1,0 +1,6 @@
+# M3 fix candidate (found while rehearsing the demo): do not index the "Law changes 2026/27" pages (S1 pp. 167-194).
+# They print deleted wording struck through; the extracted text has no strike line, so "Can a player wear jewellery?" was answered
+# "forbidden" from p. 173 although the current Law 4 (p. 67) permits safe, covered accessories. Dev only; not run on the frozen test set.
+name: m3_no_law_changes
+chunking:
+  exclude_laws: ["Law changes 2026/27"]

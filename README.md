@@ -1,12 +1,12 @@
-# COMP5606 Fall 2026 - Group G8 - Local football-rules chatbot (M2)
+# COMP5606 Fall 2026 - Group G8 - Local football-rules chatbot
 
-An English, fully local assistant for the **IFAB *Laws of the Game 2026/27*** (S1), the IFAB *Football Rules - simplified Laws* (S2)
-and *Circular no. 32* (S3). It retrieves passages, answers with extracted sentences and cites **source, Law, section and page**
+An English, fully local assistant for the **IFAB *Laws of the Game 2026/27*** (S1) and *Circular no. 32* (S3);
+the IFAB *Football Rules - simplified Laws* (S2) was tested and dropped. It retrieves passages, answers with extracted sentences and cites **source, Law, section and page**
 (e.g. `S1, Law 11 - Offside, §4, p. 111`), asks one clarifying question when a detail is missing, and declines out-of-scope questions.
 It explains the Laws; it is not an official decision maker (the referee's decision is final).
 
 * Repository: https://github.com/YR973/NLP-Chatbot (branch `main`)
-* Technical report (Jupyter notebook): **`chatbot_M2_football.ipynb`**
+* Final notebook, all experiments and results by section: **`chatbot_final.ipynb`** (the version submitted at M2 is `chatbot_M2_football.ipynb` on GitHub)
 * Attribution register (incl. disclosure that Claude Code wrote the M2 code and drafted 87 eval questions): **`ATTRIBUTION.md`**
 * Appendices, all inside the notebook: A experiment log (also `outputs/experiment_log.csv`), B attribution register, C contribution record,
   D learning reflections; the group's checks of the notebook and evaluation set are in `appendices/verification_notes.md`
@@ -21,11 +21,12 @@ machine for M3 must be stated again if it differs.)
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python scripts/download_models.py        # saves 3 small models (about 430 MB) under models/ (git-ignored)
 ```
-Source PDFs are in `data/corpus/` (S1, S2, S3; licence/permission in the notebook's inventory table).
+The source PDFs (S1, S2, S3) are in `data/corpus/`. They are IFAB's copyright, so keep this repository private. If one is missing, the first run downloads it
+from IFAB's sites and checks its SHA-256 (links in `src/chatbot/data.py`); that needs the network once.
 
 ## Data preparation (rebuild the corpus)
 ```bash
-.venv/bin/python -m src.chatbot.data                 # PDFs -> data/processed/pages.jsonl (printed pages, running headers removed)
+.venv/bin/python -m src.chatbot.data                 # downloads missing PDFs, then PDFs -> data/processed/pages*.jsonl (printed pages, running headers removed)
 .venv/bin/python -m src.chatbot.evalset build        # data/eval/eval_source.py -> dev.csv, test.csv
 .venv/bin/python -m src.chatbot.evalset validate     # structure + automatic evidence check of every gold page
 .venv/bin/python -m src.chatbot.evalset verify       # frozen test set unchanged? (hash in data/eval/test_frozen.json)
@@ -43,7 +44,7 @@ Every query is appended to `outputs/logs/queries.jsonl` (retrieved passage IDs, 
 ```bash
 scripts/run_dev_experiments.sh                                   # all dev experiments (keeps test rows of the log) -> outputs/experiment_log.csv (about 6-8 min)
 scripts/run_test.sh          # baseline, design_v1, final_lines (original M2 final) and final on the FROZEN test split, once each, under --assert-offline (about 1 min)
-.venv/bin/jupyter nbconvert --to notebook --execute --inplace chatbot_M2_football.ipynb
+.venv/bin/jupyter nbconvert --to notebook --execute --inplace chatbot_final.ipynb
 ```
 Raw outputs (every question, answer, retrieved IDs, scores): `outputs/runs/<name>__<split>.jsonl` and `..._scored.csv`.
 **Configuration change (T8):** every experiment is a small YAML override in `configs/`; change `k`, chunk size, threshold or sources

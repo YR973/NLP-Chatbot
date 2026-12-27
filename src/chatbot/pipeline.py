@@ -29,6 +29,10 @@ def prepare_chunks(cfg: dict) -> list[Chunk]:
     """Build the passages to index from the `chunking` block: strategy, sizes, front matter, minimum length, sources."""
     c = cfg["chunking"]
     pages = build_pages(extraction=c.get("extraction", "lines"))
+    # Optional (off unless the config sets it): leave out whole parts of S1, e.g. the "Law changes" pages, which print deleted wording struck
+    # through. Text extraction loses the strike line, so superseded rules would be quoted as current. See configs/m3_no_law_changes.yaml.
+    skip = set(c.get("exclude_laws", []))
+    pages = [p for p in pages if p.law not in skip]
     drop = ("blank", "divider", "contents") if c.get("drop_front_matter", True) else ("blank", "divider")
     chunks = build_chunks(pages, c["strategy"], max_words=c["max_words"], overlap=c["overlap"], heading_context=c.get("heading_context", True), drop_kinds=drop, section_gap=c.get("section_gap", 1))
     mw = c.get("min_words", 0)
