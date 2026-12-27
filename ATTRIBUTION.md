@@ -12,13 +12,13 @@ This register is for the group to check and sign off. Every student must be able
 | Retrievers (TF-IDF, BM25, dense, RRF hybrid, cross-encoder rerank) | `src/chatbot/retrieve.py` | that each member can explain RRF and the cross-encoder |
 | Response logic: scope list, clarification rules, follow-up rewrite, query expansion, extractive answer | `src/chatbot/respond.py`, `pipeline.py` | rule lists are hand-written heuristics, not learned |
 | Metrics and evaluation harness, experiment runner, offline guard, CLI | `metrics.py`, `evaluate.py`, `run_experiment.py`, `offline.py`, `cli.py` | re-compute 3 metrics by hand on toy data |
-| **87 of the 100 evaluation questions** (Q014-Q100), reference answers, gold pages, evidence phrases, key facts | `data/eval/eval_source.py` | **every item checked against the PDF by a member (see `checked_by`): done for the 50 test items, still open for the dev items** |
+| **87 of the 100 evaluation questions** (Q014-Q100), reference answers, gold pages, evidence phrases, key facts | `data/eval/eval_source.py` | **every item checked against the PDF by a member (see `checked_by`): done for all 100 items** |
 | Scoring sheets, kappa code | `src/chatbot/scoring.py` | fill the sheets by hand |
 | Docstrings, code comments and the code guide (added 2026-12-01, a later session; comments only, no code change) | `src/`, `scripts/`, `cli.py`, `tests/`, `docs/CODE_GUIDE.md` | read the guide against the code |
 | Notebook, README, this register, appendix templates (filled in by the members) | `chatbot_M2_football.ipynb`, `README.md`, `appendices/` | read and edit |
 
 The 13 questions Q001-Q013 were written and checked by the group for M1 (M1 had marked them `ai_drafted=True`; `written_by` is kept as submitted).
-**At M2 the AI added gold pages, evidence phrases, key facts, clarification replies and rewrote the reference answers of Q009 and Q010, so `checked_by` now reads "<M1 checker> (M1 text); M2 fields PENDING".**
+**At M2 the AI added gold pages, evidence phrases, key facts, clarification replies and rewrote the reference answers of Q009 and Q010, and their M1 checkers checked these M2 fields on 2026-12-05 (`checked_by` names them).**
 
 The chatbot and its automatic evaluation use no online model at any point.
 

@@ -42,3 +42,20 @@ The notebook was read and checked against the files in the repository and agains
 - "184 of 6,721 lines" and "84 Laws pages" (EC7), "53% vs 42% of dev answers" (E4) and "about five times longer than the references" (Section 12).
 - `alt_gold_pages` were not spot-checked.
 - The dev answers of the final system with EC7 were not scored by hand.
+
+## 5. Update: status after the fixes (2026-12-05, later the same day)
+
+The notes above describe commit `0a114f3`. Since then:
+
+| Item above | Status |
+|---|---|
+| Problem 1 (Q041 called correct) | Fixed: Section 10 now says Q041 is wrong (settled human score 0). |
+| Problem 2 (final raw test outputs missing) | Fixed: `outputs/runs/final__test.jsonl`, `final__test_scored.csv` and `outputs/logs/final__test.jsonl` are committed. |
+| Problem 3 (`appendices/` missing on `main`) | Fixed: `appendices/` exists; the contribution record and the learning reflections are also in the notebook (Appendices C and D). |
+| Problem 4 (CRLF on Windows) | Fixed: `.gitattributes` has `*.csv -text`. |
+| Problem 6 (proxy vs Scorer A) | Section 11 now compares the proxy with the settled human scores (they differ on 7 of 40 answerable items). |
+| Problem 7 (statements that no AI was involved in scoring) | Corrected in `README.md` and `ATTRIBUTION.md`, which now disclose that Scorer A used Claude Code as an assistant; the `scoring.py` docstring was not changed. |
+| Problem 8 (personal path, traceback) | Fixed: the T10 output shows a repo-relative path, and the notebook re-runs without errors. |
+| Still open: Section 11 | Done: Scorer B scored all 50, the 4 disagreements were settled, both scorers did the T7 check. |
+| Still open: `checked_by` | Done for all 100 items; the test set was frozen again on 2026-12-05 (only `checked_by` changed). |
+| Not checked: "184 of 6,721 lines", "84 Laws pages", "53% vs 42%", "about five times longer" | Re-computed: 184 lines and 84 pages hold, but the total is 4,779 lines (corrected in Section 12); 53% vs 42% holds; answers are 5.2 times longer than the references on test. |
